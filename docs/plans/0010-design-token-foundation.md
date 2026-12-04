@@ -9,11 +9,11 @@
 
 Executing agents keep this block current. It is the entry point for any agent resuming this plan.
 
-- Current effort: None (E-06 complete; E-07 deferred)
+- Current effort: E-07 atomic theme-selection workflow
 - Completed efforts: E-01, E-02, E-03, E-04, E-05, E-06
-- Blocked tasks: T-07.3, T-07.4 (deferred until a theme-preference spec exists; see R-2)
-- Next recommended task: None; E-07 remains deferred pending its theme-preference specification
-- Last updated: 2026-11-24
+- Blocked tasks: none
+- Next recommended task: E-07 closeout review; not started
+- Last updated: 2026-11-30
 
 | Effort | Title | Tasks | Done | Status |
 | --- | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ Executing agents keep this block current. It is the entry point for any agent re
 | E-04 | Remove hard-coded visual values from shared layers | 7 | 6 | done |
 | E-05 | Remaining four themes | 4 | 4 | done |
 | E-06 | Accessibility verification and drift review | 4 | 4 | done |
-| E-07 | Theme selection and persistence (deferred) | 4 | 0 | blocked |
+| E-07 | Theme selection and persistence | 4 | 3 | pending closeout (T-07.4 cancelled) |
 
 ## Summary
 
@@ -598,7 +598,7 @@ Diffs to `.css` files and `className` strings may change only: color, background
 
 ## E-07: Theme selection and persistence (deferred)
 
-**Goal:** Let users choose among the five themes and persist the choice. Planned only; do not start until a spec is `Ready for planning`.
+**Goal:** Let users choose among the five themes and persist the choice. The specification is ready for planning and the UX flow is approved. The user authorized implementing the T-07.2 picker and T-07.3 persistence/startup together so the exposed workflow is complete.
 
 **Exit gate:** Not applicable until replanned.
 
@@ -606,43 +606,55 @@ Diffs to `.css` files and `className` strings may change only: color, background
 
 ### T-07.1: Write the theme-preference spec
 
-- **Status:** pending
+- **Status:** done
 - **Owner:** business-requirements
 - **Depends on:** none
 - **Files:**
-  - `docs/specs/0010-<slug>.md` or next free number (new)
+  - `docs/specs/0010-theme-preference.md` (new)
+  - `docs/uxd/flows/0010-theme-preference.md` (proposed UX handoff)
+  - `docs/uxd/flows/ui-scaffold-contract.json` (planned preference contract)
 - **Intent:** Decide scope (per browser vs per profile vs both), default theme and `prefers-color-scheme`/`prefers-contrast` behavior, pre-auth behavior, and placement in Settings preferences.
 - **ADRs:** ADR 0018; [0013](../ADRs/0013-deployment-modes-and-passwordless-local-profiles.md) if per-profile.
 - **Verify:** Spec status `Ready for UXD` or `Ready for planning`.
-- **Notes:**
+- **Notes:** User supplied initial feature requirements on 2026-11-24, including five theme options, Match system behavior, a Preferences-area picker, semantic swatch previews, persistence, startup restoration, and live system-scheme updates. On 2026-11-30 the user resolved persistence scope: browser/device-wide, shared across profiles in the same browser, preferably using frontend `localStorage`; no per-profile or cross-device persistence. Persist the Match system preference itself and resolve system light to Light and system dark to Dark / Orchid, responding to subsequent system changes. The specification remains to be authored and reach its required readiness; this decision alone does not complete T-07.1.
+  2026-11-30: [theme-preference spec](../specs/0010-theme-preference.md) is Ready for UXD. It defines exact storage key/values, Light fallback, startup and system tracking, storage-failure behavior, accessible selection, token previews, and acceptance criteria. The [proposed UX flow](../uxd/flows/0010-theme-preference.md) and scaffold contract record the requested direction without claiming a supplied image was inspected or UX approval was granted. T-07.1 is done; T-07.2 remains pending UX/user review and approval. No application code was changed.
 
 ### T-07.2: Design the theme preference surface
 
-- **Status:** pending
+- **Status:** done
 - **Owner:** uxd
 - **Depends on:** T-07.1
 - **Files:**
-  - `docs/uxd/flows/` (new flow doc), `docs/uxd/flows/ui-scaffold-contract.json` (modified — `constraints.theming.currentState`)
+  - `apps/frontend/src/ThemePicker.tsx`, `apps/frontend/src/App.tsx`, `apps/frontend/src/themePreference.test.tsx`
+  - `docs/uxd/flows/0010-theme-preference.md`, `docs/uxd/flows/ui-scaffold-contract.json`
 - **Intent:** Theme picker UX with accessible names and previews.
 - **ADRs:** ADR 0018
-- **Verify:** Flow approved; scaffold contract updated.
-- **Notes:**
+- **Verify:** Approved flow and scaffold contract; frontend checks pass; all options, selection semantics, focus, previews, and unchanged Help refresh are verified in the browser at 375px and 1280px.
+- **Notes:** Flow and planned scaffold contract were prepared under T-07.1. On 2026-11-30 the flow was reviewed against the user-provided direction and approved; the scaffold contract records approval without claiming implementation. The user requested T-07.2 remain the next task, so it remains pending for UX handoff completion. Implementation was not started.
+  2026-11-30: The user requested implementing the picker and its selection interaction under T-07.2 while explicitly deferring T-07.3 persistence and startup work. The approved specification and flow require each selection to apply immediately and be saved locally, with restored preference and Match system behavior; exposing a working-looking selection without that behavior would conflict with the approved flow. The current Preferences route renders `HelpRefreshControl`, which must remain intact. No application code was changed. See R-33 for the scope decision needed before proceeding.
+  2026-11-30: The user resolved R-33 by authorizing the full T-07.2/T-07.3 workflow together. This session exposes no command runner or browser for the required typecheck, tests, build, pre-paint restoration, or interaction verification; implementation has not started and is blocked on an execution-capable environment (R-34). Preserve the existing Help refresh control.
+  2026-11-30: Implemented the approved radio picker alongside the existing Help refresh control. Rows expose a checked radio and Selected text, semantic selected/hover/focus styles, and five decorative swatches using nested runtime theme variables. Added server-rendered structure assertions and a source assertion that Help refresh remains mounted. Browser and automated verification are pending; see R-34.
+  2026-11-30: User reports `git diff --check`, 54/54 frontend tests, typecheck, and lint (6 existing warnings, 0 errors) pass, but production build fails during Lightning CSS minification on an interpolated Tailwind arbitrary-value candidate. The candidate came from a template literal in the swatch test, which Tailwind scans as source; the component already uses static canonical-variable classes. Replaced the assertion with static classes and added a regression check for the interpolated candidate in the picker and its test. No production styling or behavior changed. Rerun all standard checks and browser verification; T-07.2 and T-07.3 remain blocked.
+  2026-11-30 final verification: User reports `git diff --check`, frontend tests (55/55), typecheck, lint (6 existing warnings, 0 errors), and production build pass; build retains only the existing chunk-size warning. At 375px and 1280px all six options, swatches, selected state, Tab/arrow/Space interaction, visible focus, and existing functional Help refresh pass. T-07.2 is done.
 
 ### T-07.3: Implement theme application and selection
 
-- **Status:** blocked
+- **Status:** done
 - **Owner:** frontend coding
-- **Depends on:** T-07.2
+- **Depends on:** T-07.1; execute together with T-07.2 under user authorization
 - **Files:**
-  - `apps/frontend/index.html` (modified — pre-paint inline script), `apps/frontend/src/theme.ts` (new), Settings preference component (new/modified)
+  - `apps/frontend/index.html`, `apps/frontend/public/theme-preference.js`, `apps/frontend/src/themePreferenceTypes.ts`
+  - `apps/frontend/src/themePreference.test.tsx`, `apps/frontend/package.json`
+  - `content/help/index.json`, `content/help/pages/settings.appearance.md`
 - **Intent:** `applyTheme(slug)` setting `document.documentElement.dataset.theme`; stored choice read before first paint; picker wired in Settings.
 - **ADRs:** ADR 0018; [0005](../ADRs/0005-adopt-tailwind-css-and-shadcn-ui-for-frontend-ui.md)
 - **Verify:** Defined by the spec; at minimum no flash of the wrong theme on reload.
-- **Notes:** Blocked: awaiting T-07.1 spec (R-2).
+- **Notes:** The user authorized implementing T-07.3 together with T-07.2, rather than exposing a session-only picker. Implemented a synchronous head-loaded `public/theme-preference.js` controller, shared types, validated browser-local preference, root theme application, Match system resolution/listener management, and visible storage/system failure feedback. Added controller and startup contract tests. Reviewed Help index and added an Appearance topic. No API or per-profile storage was added. User-reported checks passed except the production build; a test-source Tailwind candidate was corrected under T-07.2. Fresh checks and browser verification remain blocked by R-34.
+  2026-11-30 final verification: User reports the standard checks pass (55/55 tests, 6 existing lint warnings and the existing build chunk-size warning). At 375px and 1280px explicit themes apply immediately and persist across reload without an observed wrong-theme flash; Match system resolves light/dark correctly, responds to changes, and remains selected and stored after reload. Invalid stored values fall back to Light. T-07.3 is done.
 
 ### T-07.4: Persist theme per profile (conditional)
 
-- **Status:** blocked
+- **Status:** cancelled
 - **Owner:** database-design
 - **Depends on:** T-07.1
 - **Files:**
@@ -650,7 +662,7 @@ Diffs to `.css` files and `className` strings may change only: color, background
 - **Intent:** Only if the spec requires server-side persistence; would be followed by backend-coding endpoint work added on replan.
 - **ADRs:** [0001](../ADRs/0001-organization-aware-data-access.md), [0013](../ADRs/0013-deployment-modes-and-passwordless-local-profiles.md)
 - **Verify:** Defined on replan.
-- **Notes:** Blocked: awaiting T-07.1 spec; cancel if persistence is browser-only.
+- **Notes:** Cancelled 2026-11-30: the user explicitly chose browser/device-scoped persistence shared across profiles, with no per-profile or cross-device persistence.
 
 ---
 
@@ -662,8 +674,10 @@ Diffs to `.css` files and `className` strings may change only: color, background
 | R-29 | User-supplied Button 455:49 and settings 539:1232 / 539:1300 definitions resolve shared Button states and the overview surface. Generic hero treatment still lacks a matching reference. | Button and overview corrections applied; retain generic hero gradient pending its reference. Fresh automated/generated-CSS/browser verification remains required before closing T-05.1. | uxd / frontend coding | T-05.1 |
 | R-31 | T-06.1 source audit found the Settings root route links used `role="tablist"`/`role="tab"` without required tab interactions. T-06.3 replaced them with routed links, and user-confirmed checks pass. | Resolved: Settings navigation semantics and keyboard behavior pass in all five themes at both target widths. | frontend coding / user | resolved 2026-11-23 |
 | R-32 | T-06.2 initially lacked local baseline-diff evidence and standard check results in the review environment. | Resolved 2026-11-24: user reports complete comparison against `dad2b60716fdadf9df342405c9f7d404a0daf44a` and passing standard checks; findings and outcomes are recorded under T-06.2 and in the styling baseline. | governance / user | resolved 2026-11-24 |
+| R-33 | T-07.2's originally requested UI-only scope conflicted with the approved immediate-apply and persistence flow. | Resolved 2026-11-30: user authorized the complete T-07.2/T-07.3 workflow together, preserving Help refresh. | user / uxd | resolved 2026-11-30 |
+| R-34 | The implementing session had no command runner or browser for combined workflow verification. | Resolved 2026-11-30: user reports passing standard checks and browser verification at 375px and 1280px, including restoration, system changes, Help refresh, and keyboard behavior. | frontend coding / user | resolved 2026-11-30 |
 | R-1 | Figma MCP was unavailable, but the user supplied direct exports and T-01.1 is complete. | No longer blocks inventory. Export limitations are captured separately in R-10. | uxd | resolved 2026-10-13 |
-| R-2 | No spec exists; plan created under user override. Theme selection/persistence needs a spec. | E-07 cannot be planned concretely; plan/spec number pairing. | business-requirements | T-07.1–T-07.4 |
+| R-2 | Browser/device-wide persistence is specified and the theme-preference UX flow is approved. | The user authorized T-07.2 and T-07.3 together; T-07.4 is cancelled because per-profile persistence is explicitly out of scope. | uxd / user | resolved 2026-11-30 |
 | R-3 | Some Figma tokens have exact CSS syntax names; the rest use ADR 0018's deterministic flattened-path rule. | Canonical names now fixed; only exact code-syntax names may be called Figma-specified. | user / adr-architect | resolved by ADR 0018 (2026-10-13) |
 | R-4 | IBM Plex hosting choice. | Self-host using `@fontsource/ibm-plex-sans` and `@fontsource/ibm-plex-mono`, loading only exported weights; avoids third-party requests and works offline, at the cost of two dependencies. | adr-architect | resolved by ADR 0018 (2026-10-13); implement in T-03.1 |
 | R-5 | Font metrics can change text wrapping; spacing changes could alter layout. | Permit natural text reflow from the Figma type styles while preserving structural layout and preventing clipping/overflow; do not change computed spacing or grid/flex structure. Verify at 375px and 1280px. | user / frontend coding | resolved by ADR 0018 (2026-10-13); verify T-03.3/T-06.2 |
@@ -735,3 +749,8 @@ Diffs to `.css` files and `className` strings may change only: color, background
 | 2026-11-24 | T-06.2 partial governance review | Reviewed ADR 0005/0018, recorded styling-task dispositions, token contract source, themes/tokens, global CSS, shared Button/Dialog, and selected feature/navigation components. Identified the obsolete Settings tablist selector; added focused T-06.4. The exact Git baseline diff and required frontend commands cannot be run with available tools, so T-06.2 is blocked and E-06 remains open. No application code changed; E-07 remains deferred. |
 | 2026-11-23 | T-06.1 verification complete | Recorded user-confirmed cross-theme keyboard verification for workspace navigation and representative Dialog interactions in all five themes. Combined with documented contrast calculations and the resolved Settings link semantics, T-06.1 is done. T-06.2 was next and remained unstarted at that point. |
 | 2026-11-24 | T-06.2 final governance closeout | Recorded user-reported full working-tree comparison against the pre-styling baseline, no unresolved governance violations, and passing `git diff --check`, 46 frontend tests, typecheck, lint (6 existing warnings, 0 errors), and production build (existing chunk-size warning only). Marked T-06.2 and E-06 complete; E-07 remains deferred pending its specification. |
+| 2026-11-30 | Theme preference persistence decision | Recorded the user's browser/device-scoped persistence decision and live Match system behavior; cancelled conditional per-profile persistence T-07.4. The spec and approved UX flow remain prerequisites for T-07.3. |
+| 2026-11-30 | T-07.1 theme-preference specification | Created the Ready for UXD spec and proposed UX flow; recorded the planned scaffold contract. T-07.1 is complete; T-07.2 remains pending approval and application implementation has not started. |
+| 2026-11-30 | Theme-preference UX review | Approved the flow against the user-provided product direction and recorded its approved, not-implemented scaffold status. T-07.1 remains complete; T-07.2 remains the next task. No application code changed. |
+| 2026-11-30 | Atomic theme-selection authorization | User authorized picker, persistence, startup restoration, and system tracking together, resolving R-33. The implementation and verification remain blocked by missing command/browser execution in this session (R-34); no application code changed. |
+| 2026-11-30 | Atomic theme-selection implementation | Implemented the picker, browser-local preference controller, startup restoration, system tracking, tests, and an Appearance Help topic. Preserved Help refresh. Automated and browser verification remain outstanding under R-34; neither task is marked done. |

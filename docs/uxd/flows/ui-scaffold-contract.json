@@ -14,9 +14,18 @@
       "progressiveDisclosure": "per-feature"
     },
     "theming": {
-      "currentState": "single-light-theme",
-      "themeSwitcher": "planned-preferences-surface-only",
-      "implementationRule": "use-semantic-design-tokens"
+      "currentState": "theme-preference-implemented-pending-verification",
+      "themeSwitcher": "preferences-surface",
+      "implementationRule": "use-semantic-design-tokens",
+      "runtimeThemes": ["light", "dark-orchid", "pathfinder", "warm-orchid", "high-contrast"],
+      "plannedPreference": {
+        "status": "implemented-pending-verification",
+        "route": "/workspace/settings/preferences",
+        "scope": "browser-device-shared-across-profiles",
+        "choices": ["system", "light", "dark-orchid", "pathfinder", "warm-orchid", "high-contrast"],
+        "spec": "../../specs/0010-theme-preference.md",
+        "flow": "./0010-theme-preference.md"
+      }
     },
     "voice": {
       "tone": [

@@ -46,6 +46,17 @@
       "status": "active"
     },
     {
+      "key": "help.settings.appearance",
+      "title": "Appearance",
+      "type": "page",
+      "path": "content/help/pages/settings.appearance.md",
+      "group": "System",
+      "order": 30,
+      "minAppVersion": "1.0.0",
+      "aliases": [],
+      "status": "active"
+    },
+    {
       "key": "help.settings.yourai.providers",
       "title": "AI providers",
       "type": "page",

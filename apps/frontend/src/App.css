@@ -217,8 +217,22 @@
   background: var(--bg-subtle);
 }
 
-.settings-tabs [role='tablist'] {
-  margin: 0;
+.settings-tabs .nav-link:hover {
+  border-color: var(--accent-strong);
+  background: var(--bg-selected);
+}
+
+.settings-tabs .nav-link.active {
+  border-color: var(--accent-strong);
+  background: var(--bg-selected);
+  color: var(--text-primary);
+}
+
+.settings-tabs .nav-link:focus-visible {
+  border-color: var(--accent-strong);
+  color: var(--text-primary);
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
 }
 
 .settings-subnav {

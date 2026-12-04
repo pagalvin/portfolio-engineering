@@ -61,6 +61,7 @@ import { HelpTopicPage } from './HelpTopicPage'
 import { HELP_LANDING_ROUTE, HELP_TOPIC_ROUTE } from './helpRoutes'
 import { ApiClientContext } from './apiClientContext'
 import { HelpRefreshControl } from './HelpRefreshControl'
+import { ThemePicker } from './ThemePicker'
 import { SecurityMasterPage } from './SecurityMasterPage'
 
 export { ApiClientContext } from './apiClientContext'
@@ -618,7 +619,7 @@ function WorkspaceShell({
             />
             <Route
               path="preferences"
-              element={<HelpRefreshControl />}
+              element={<div className="space-y-6"><ThemePicker /><HelpRefreshControl /></div>}
             />
             <Route
               path="account"

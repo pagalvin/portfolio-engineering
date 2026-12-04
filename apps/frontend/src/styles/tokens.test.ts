@@ -215,6 +215,21 @@ test('shell panels, navigation hover, and headings consume role-specific tokens'
   assert.equal(declarations(appCss, '.nav-link.active').get('border-color'), 'var(--accent-strong)')
   assert.equal(declarations(appCss, '.nav-link:focus-visible').get('outline'), '2px solid var(--accent-strong)')
   assert.equal(declarations(appCss, '.nav-link:focus-visible').get('outline-offset'), '2px')
+  assert.deepEqual(declarations(appCss, '.settings-tabs .nav-link:hover'), new Map([
+    ['border-color', 'var(--accent-strong)'],
+    ['background', 'var(--bg-selected)'],
+  ]))
+  assert.deepEqual(declarations(appCss, '.settings-tabs .nav-link.active'), new Map([
+    ['border-color', 'var(--accent-strong)'],
+    ['background', 'var(--bg-selected)'],
+    ['color', 'var(--text-primary)'],
+  ]))
+  assert.deepEqual(declarations(appCss, '.settings-tabs .nav-link:focus-visible'), new Map([
+    ['border-color', 'var(--accent-strong)'],
+    ['color', 'var(--text-primary)'],
+    ['outline', '2px solid var(--accent-strong)'],
+    ['outline-offset', '2px'],
+  ]))
   assert.deepEqual(declarations(appCss, '.secondary-button'), new Map([
     ['background', 'var(--bg-subtle)'],
     ['color', 'var(--text-primary)'],
@@ -245,6 +260,19 @@ test('shell panels, navigation hover, and headings consume role-specific tokens'
   assert.equal(declarations(indexCss, 'code').get('color'), 'var(--color-text-strong)')
   assert.equal(declarations(indexCss, 'code').get('background'), 'var(--color-surface-code)')
   assert.doesNotMatch(indexCss, /color-scheme\s*:/, 'Native color-scheme must be owned by the theme blocks')
+})
+
+test('Help interactive links use semantic border, link text, and focus tokens', async () => {
+  const [topicLink, topicPage] = await Promise.all([
+    readFile(new URL('../components/HelpTopicLink.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../HelpTopicPage.tsx', import.meta.url), 'utf8'),
+  ])
+  assert.match(topicLink, /hover:border-border-subtle hover:bg-selected/)
+  assert.match(topicLink, /focus-visible:ring-2 focus-visible:ring-ring/)
+  assert.doesNotMatch(topicLink, /(?:text|border|ring)-action-primary/)
+  assert.match(topicPage, /text-text-link underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/)
+  assert.doesNotMatch(topicPage, /(?:text|border|ring)-action-primary/)
+  assert.equal((topicPage.match(/focus-visible:ring-2 focus-visible:ring-ring/g) ?? []).length, 3)
 })
 
 test('theme token inventory parity, CSS names, and explicit contrast guidance', async () => {
@@ -310,57 +338,60 @@ test('theme token inventory parity, CSS names, and explicit contrast guidance', 
     )
   }
 
-  const darkOrchidTheme = inventory.themes['Dark / Orchid']
-  assert.ok(darkOrchidTheme, 'Expected the exported Dark / Orchid theme')
-  const darkOrchidBlock = themesSource.match(
-    /\[data-theme="dark-orchid"\]\s*\{([\s\S]*?)\}/,
-  )?.[1]
-  assert.ok(darkOrchidBlock, 'Expected the Dark / Orchid runtime theme block')
-  const darkOrchidDeclarations = new Map(
-    [...darkOrchidBlock.matchAll(/^\s*(--[\w-]+|color-scheme)\s*:\s*([^;]+);/gm)].map(
-      (match) => [match[1], match[2].trim().toLowerCase()],
-    ),
-  )
+  for (const [themeName, slug, colorScheme] of [
+    ['Dark / Orchid', 'dark-orchid', 'dark'],
+    ['Pathfinder', 'pathfinder', undefined],
+    ['Warm / Orchid', 'warm-orchid', undefined],
+    ['High contrast', 'high-contrast', undefined],
+  ] as const) {
+    const theme = inventory.themes[themeName]
+    assert.ok(theme, `Expected the exported ${themeName} theme`)
+    const block = themesSource.match(
+      new RegExp(`\\[data-theme="${slug}"\\]\\s*\\{([\\s\\S]*?)\\}`),
+    )?.[1]
+    assert.ok(block, `Expected the ${themeName} runtime theme block`)
+    const declarations = new Map(
+      [...block.matchAll(/^\s*(--[\w-]+|color-scheme)\s*:\s*([^;]+);/gm)].map(
+        (match) => [match[1], match[2].trim().toLowerCase()],
+      ),
+    )
 
-  assert.equal(
-    darkOrchidDeclarations.get('color-scheme'),
-    'dark',
-    'Dark / Orchid must use the approved dark native control and scrollbar mode',
-  )
-  assert.deepEqual(
-    [...darkOrchidDeclarations.keys()].sort(),
-    [
-      ...expectedPaths.map((path) => cssVariableName(path, inventory)),
-      ...approvedAliases.map(([legacyName]) => legacyName),
-      'color-scheme',
-    ].sort(),
-    'Dark / Orchid runtime block must expose only exported tokens, approved compatibility aliases and native color-scheme',
-  )
-
-  for (const [legacyName, canonicalName] of approvedAliases) {
     assert.equal(
-      darkOrchidDeclarations.get(legacyName),
-      `var(${canonicalName})`,
-      `Dark / Orchid ${legacyName} must alias the approved canonical Figma token`,
+      declarations.get('color-scheme'),
+      colorScheme,
+      `${themeName} native mode must match its approved decision`,
     )
-  }
+    assert.deepEqual(
+      [...declarations.keys()].sort(),
+      [
+        ...expectedPaths.map((path) => cssVariableName(path, inventory)),
+        ...approvedAliases.map(([legacyName]) => legacyName),
+        ...(colorScheme ? ['color-scheme'] : []),
+      ].sort(),
+      `${themeName} runtime block must expose only exported tokens, approved compatibility aliases and approved native mode`,
+    )
 
-  for (const path of expectedPaths) {
-    const cssName = cssVariableName(path, inventory)
-    assert.ok(
-      darkOrchidDeclarations.has(cssName),
-      `Dark / Orchid theme is missing ${cssName} for Figma token ${path}`,
-    )
-    const expectedValue = exportedColorToCss(
-      path,
-      darkOrchidTheme.colors[path],
-      inventory,
-    )
-    assert.equal(
-      darkOrchidDeclarations.get(cssName),
-      expectedValue.toLowerCase(),
-      `Dark / Orchid theme value for ${path} must match the Figma export`,
-    )
+    for (const [legacyName, canonicalName] of approvedAliases) {
+      assert.equal(
+        declarations.get(legacyName),
+        `var(${canonicalName})`,
+        `${themeName} ${legacyName} must alias the approved canonical Figma token`,
+      )
+    }
+
+    for (const path of expectedPaths) {
+      const cssName = cssVariableName(path, inventory)
+      assert.ok(
+        declarations.has(cssName),
+        `${themeName} theme is missing ${cssName} for Figma token ${path}`,
+      )
+      const expectedValue = exportedColorToCss(path, theme.colors[path], inventory)
+      assert.equal(
+        declarations.get(cssName),
+        expectedValue.toLowerCase(),
+        `${themeName} theme value for ${path} must match the Figma export`,
+      )
+    }
   }
 
   for (const [themeName, theme] of Object.entries(inventory.themes)) {
