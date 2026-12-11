@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -30,4 +31,9 @@ test('fallback tooltip content is plain text and has an accessible trigger', () 
   assert.match(markup, /aria-label="Explain this field"/)
   assert.match(markup, />\?</)
   assert.doesNotMatch(markup, /<strong>/)
+})
+
+test('Learn more link uses the semantic link role and visible keyboard focus', () => {
+  const source = readFileSync(new URL('./HelpTooltip.tsx', import.meta.url), 'utf8')
+  assert.match(source, /text-text-link underline focus-visible:outline-none focus-visible:ring-2/)
 })

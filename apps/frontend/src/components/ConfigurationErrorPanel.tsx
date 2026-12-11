@@ -20,10 +20,10 @@ export const ConfigurationErrorPanel: React.FC<ConfigurationErrorPanelProps> = (
 }) => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-bg-canvas p-4 sm:p-6 lg:p-8">
-      <Card className="w-full max-w-2xl border-state-error/30 shadow-lg">
+      <Card className="w-full max-w-2xl border-border-subtle">
         <CardHeader className="space-y-2">
           <div className="flex items-center space-x-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-state-error/10 text-state-error">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-feedback-error-surface text-feedback-error-text">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="h-6 w-6"
@@ -50,7 +50,7 @@ export const ConfigurationErrorPanel: React.FC<ConfigurationErrorPanelProps> = (
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
-          <Alert variant="destructive">
+          <Alert variant="error">
             <AlertTitle className="font-semibold">Configuration Required</AlertTitle>
             <AlertDescription className="mt-1 text-sm">{message}</AlertDescription>
           </Alert>
@@ -68,9 +68,9 @@ export const ConfigurationErrorPanel: React.FC<ConfigurationErrorPanelProps> = (
             </ol>
           </div>
 
-          <div className="rounded-md border border-border-subtle bg-surface-emphasis/50 p-4 font-mono text-xs text-text-strong">
+          <div className="rounded-md border border-border-subtle bg-code p-4 font-mono text-xs text-code">
             <p className="font-semibold text-text-muted"># Example .env configuration</p>
-            <p className="mt-1 text-action-primary">APP_MODE=local</p>
+            <p className="mt-1 text-code">APP_MODE=local</p>
             <p className="text-text-muted"># or APP_MODE=hosted</p>
             <p className="mt-2 text-text-muted"># Note: use APP_MODE, not VITE_APP_MODE</p>
           </div>

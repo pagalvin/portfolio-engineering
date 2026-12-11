@@ -8,7 +8,7 @@
     "typecheck": "tsc -b",
     "build": "tsc -b && vite build",
     "lint": "oxlint .",
-    "test": "TSX_TSCONFIG_PATH=tsconfig.app.json tsx --test src/helpApi.test.ts src/helpRoutes.test.tsx src/components/HelpTooltip.test.tsx src/HelpRefreshControl.test.ts src/HelpLandingPage.test.tsx src/HelpTopicPage.test.tsx src/securityMasterApi.test.ts src/SecurityMasterPage.test.tsx src/SettingsShell.test.tsx src/styles/tokens.test.ts src/themePreference.test.tsx",
+    "test": "TSX_TSCONFIG_PATH=tsconfig.app.json tsx --test src/helpApi.test.ts src/helpRoutes.test.tsx src/components/HelpTooltip.test.tsx src/components/ui/alert.test.tsx src/components/EmptyProfileAlert.test.tsx src/feedbackMigration.test.ts src/InvestorProfilePage.test.tsx src/profileIdentityMigration.test.ts src/staticCardAndProviderMigration.test.ts src/HelpRefreshControl.test.ts src/HelpLandingPage.test.tsx src/HelpTopicPage.test.tsx src/securityMasterApi.test.ts src/SecurityMasterPage.test.tsx src/SettingsShell.test.tsx src/styles/tokens.test.ts src/themePreference.test.tsx",
     "preview": "vite preview"
   },
   "dependencies": {

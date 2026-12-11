@@ -330,7 +330,7 @@ export const JournalAnalysisPanel = forwardRef<
       aria-describedby="journal-analysis-description journal-analysis-disclaimer"
     >
       <CardHeader>
-        <p className="text-xs font-semibold uppercase tracking-wide text-action-primary">
+        <p className="text-xs font-semibold uppercase tracking-wide text-accent-strong">
           AI analysis
         </p>
         <CardTitle
@@ -346,12 +346,14 @@ export const JournalAnalysisPanel = forwardRef<
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p
+        <Alert
           id="journal-analysis-disclaimer"
-          className="rounded-md border border-state-warning/50 bg-subtle p-3 text-sm text-text-primary"
+          variant="info"
+          role="note"
+          className="rounded-md p-3 text-sm"
         >
-          {disclaimer}
-        </p>
+          <AlertDescription>{disclaimer}</AlertDescription>
+        </Alert>
 
         {!entryId ? (
           <Alert variant="warning">
@@ -431,7 +433,7 @@ export const JournalAnalysisPanel = forwardRef<
         </div>
 
         {connectionLoadError ? (
-          <Alert variant="destructive">
+          <Alert variant="error">
             <AlertTitle>Unable to load AI connections</AlertTitle>
             <AlertDescription>
               <p>{connectionLoadError}</p>
@@ -491,7 +493,7 @@ export const JournalAnalysisPanel = forwardRef<
         </section>
 
         {analysisError ? (
-          <Alert id="journal-analysis-error" variant="destructive">
+          <Alert id="journal-analysis-error" variant="error">
             <AlertTitle>
               {analysisState === 'mid-stream-error'
                 ? 'Analysis stopped early'

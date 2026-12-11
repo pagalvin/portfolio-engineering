@@ -54,7 +54,10 @@ export function HelpTooltip({
         >
           <span>{text}</span>
           {learnMoreKey ? (
-            <Link className="mt-2 block text-text-link underline" to={helpTopicPath(learnMoreKey)}>
+            <Link
+              className="mt-2 block text-text-link underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              to={helpTopicPath(learnMoreKey)}
+            >
               Learn more
             </Link>
           ) : null}

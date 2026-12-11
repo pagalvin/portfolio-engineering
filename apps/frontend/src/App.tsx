@@ -561,6 +561,7 @@ function WorkspaceShell({
         </div>
         <div className="ml-4 flex-shrink-0">
           <ProfileSwitcher
+            currentProfileId={userId}
             currentDisplayName={userDisplayName}
             currentEmail={userEmail}
             appMode={appMode}

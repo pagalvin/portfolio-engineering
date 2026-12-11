@@ -1,5 +1,9 @@
 import { useContext, useEffect, useState } from 'react'
 import { ApiClientContext } from './apiClientContext'
+import { Button } from './components/ui/button'
+import { Input } from './components/ui/input'
+import { Select } from './components/ui/select'
+import { Textarea } from './components/ui/textarea'
 import {
   fetchInvestorProfile,
   fetchInvestorProfileCatalogs,
@@ -145,13 +149,13 @@ export function InvestorProfilePage() {
     <div className="investor-profile-container">
       {error && (
         <div className="status-panel error-panel mb-4" role="alert">
-          <p className="text-red-500 font-medium">{error}</p>
+          <p className="font-medium text-feedback-error-text">{error}</p>
         </div>
       )}
 
       {successMessage && (
         <div className="status-panel success-panel mb-4" role="status">
-          <p className="text-green-600 font-medium">{successMessage}</p>
+          <p className="font-medium text-feedback-success-text">{successMessage}</p>
         </div>
       )}
 
@@ -261,10 +265,10 @@ export function InvestorProfilePage() {
               <label htmlFor="preferredName" className="block text-sm font-medium mb-1">
                 Preferred Name / Handle
               </label>
-              <input
+              <Input
                 id="preferredName"
                 type="text"
-                className="input text-input w-full max-w-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="w-full max-w-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 placeholder="e.g. Alex"
                 value={preferredName}
                 onChange={(e) => setPreferredName(e.target.value)}
@@ -278,9 +282,9 @@ export function InvestorProfilePage() {
               <label htmlFor="experienceLevel" className="block text-sm font-medium mb-1">
                 Options Experience Level
               </label>
-              <select
+              <Select
                 id="experienceLevel"
-                className="input select-input w-full max-w-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="w-full max-w-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 value={experienceLevel}
                 onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel | '')}
               >
@@ -288,7 +292,7 @@ export function InvestorProfilePage() {
                 <option value="BEGINNER">Beginner / Learning</option>
                 <option value="INTERMEDIATE">Intermediate</option>
                 <option value="EXPERIENCED">Experienced</option>
-              </select>
+              </Select>
               <p className="text-xs text-text-muted mt-1">
                 Helps the AI adjust its coaching depth and inline terminology explanations.
               </p>
@@ -334,7 +338,9 @@ export function InvestorProfilePage() {
                     <span className="font-medium block">{obj.title}</span>
                     <span className="text-text-secondary block text-xs">{obj.description}</span>
                     {obj.educationalHint && (
-                      <span className="text-blue-600 block text-xs italic mt-0.5">{obj.educationalHint}</span>
+                      <span className="mt-0.5 block font-body-small-italic text-body-small-italic italic text-text-muted">
+                        {obj.educationalHint}
+                      </span>
                     )}
                   </div>
                 </label>
@@ -370,13 +376,15 @@ export function InvestorProfilePage() {
                 <label htmlFor="customStrategyDescription" className="block text-sm font-medium">
                   Custom Strategy & Overlay Description (Markdown)
                 </label>
-                <button
+                <Button
                   type="button"
-                  className="text-xs text-blue-600 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  variant="link"
+                  size="sm"
+                  className="h-auto p-0 text-xs underline"
                   onClick={() => setShowStrategyPreview((prev) => !prev)}
                 >
                   {showStrategyPreview ? 'Edit' : 'Preview'}
-                </button>
+                </Button>
               </div>
 
               {showStrategyPreview ? (
@@ -384,10 +392,10 @@ export function InvestorProfilePage() {
                   {customStrategyDescription || 'Nothing to preview.'}
                 </div>
               ) : (
-                <textarea
+                <Textarea
                   id="customStrategyDescription"
                   rows={4}
-                  className="input textarea-input w-full font-mono text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="w-full font-mono text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   placeholder="e.g. I sell deep ITM covered calls on high-conviction value stocks for downside protection, using a buy/write/decide overlay at expiration."
                   value={customStrategyDescription}
                   onChange={(e) => setCustomStrategyDescription(e.target.value)}
@@ -407,13 +415,15 @@ export function InvestorProfilePage() {
                 <label htmlFor="freeformAiContext" className="block text-sm font-medium">
                   Free-Form Additional Notes for AI (Markdown)
                 </label>
-                <button
+                <Button
                   type="button"
-                  className="text-xs text-blue-600 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  variant="link"
+                  size="sm"
+                  className="h-auto p-0 text-xs underline"
                   onClick={() => setShowAiContextPreview((prev) => !prev)}
                 >
                   {showAiContextPreview ? 'Edit' : 'Preview'}
-                </button>
+                </Button>
               </div>
 
               {showAiContextPreview ? (
@@ -421,10 +431,10 @@ export function InvestorProfilePage() {
                   {freeformAiContext || 'Nothing to preview.'}
                 </div>
               ) : (
-                <textarea
+                <Textarea
                   id="freeformAiContext"
                   rows={4}
-                  className="input textarea-input w-full font-mono text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="w-full font-mono text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   placeholder="e.g. This is a tax-advantaged Roth IRA account. I never use margin or leverage. My main focus this quarter is keeping position size under 15%."
                   value={freeformAiContext}
                   onChange={(e) => setFreeformAiContext(e.target.value)}

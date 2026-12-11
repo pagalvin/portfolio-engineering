@@ -170,15 +170,15 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({
         </CardContent>
       </Card>
 
-      <Card className="border-state-error/30">
+      <Card className="border-feedback-error-border">
         <CardHeader>
-          <CardTitle className="text-state-error">Danger Zone</CardTitle>
+          <CardTitle className="text-text-primary">Danger Zone</CardTitle>
           <CardDescription>
             Permanently delete this profile and all associated data.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Alert variant="destructive">
+          <Alert variant="warning">
             <AlertDescription>
               Deleting your profile will permanently remove your user identity, investor
               settings, and all associated journal entries. A portable JSON safety backup
@@ -187,7 +187,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({
           </Alert>
 
           {error && (
-            <Alert variant="destructive">
+            <Alert variant="error">
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}

@@ -10,6 +10,7 @@ import {
   updateAiConnection,
 } from '../aiConnectionApi'
 import type { AuthenticatedApiClient } from '../apiClient'
+import { Alert, AlertDescription } from './ui/alert'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Select } from './ui/select'
@@ -199,9 +200,9 @@ export function AiConnectionForm({
       })}
 
       {errorMessage ? (
-        <p role="alert" className="text-sm text-state-error">
-          {errorMessage}
-        </p>
+        <Alert variant="error">
+          <AlertDescription>{errorMessage}</AlertDescription>
+        </Alert>
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={isSaving || !hasChanges}>

@@ -78,9 +78,11 @@ export function HelpRefreshControl() {
           {formatAttemptDate(lastAttempt)}
         </p>
         {loadError ? (
-          <p className="text-sm text-text-muted">
-            The last help refresh attempt could not be loaded.
-          </p>
+          <Alert variant="warning" role="status">
+            <AlertDescription>
+              The last help refresh attempt could not be loaded.
+            </AlertDescription>
+          </Alert>
         ) : null}
         <Button type="button" onClick={handleRefresh} disabled={!client || refreshState === 'refreshing'}>
           {refreshState === 'refreshing' ? 'Refreshing help content…' : 'Refresh help content'}

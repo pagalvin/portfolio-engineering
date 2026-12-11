@@ -12,7 +12,7 @@
   line-height: var(--typography-body-default-line-height);
   letter-spacing: var(--typography-body-default-letter-spacing);
   color: var(--color-text-primary);
-  background: var(--color-bg-canvas);
+  background: var(--bg-page);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -28,9 +28,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top, var(--gradient-canvas-accent), transparent 35%),
-    var(--color-bg-canvas);
+  background: var(--bg-page);
 }
 
 #root {
@@ -74,6 +72,13 @@ code {
   display: inline-block;
   padding: var(--code-padding-legacy);
   border-radius: var(--code-radius-legacy);
-  color: var(--color-text-strong);
-  background: var(--color-surface-code);
+  color: var(--text-code);
+  background: var(--bg-code);
+}
+
+pre code {
+  display: inline;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
 }

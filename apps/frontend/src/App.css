@@ -11,15 +11,7 @@
   padding: var(--space-24);
   text-align: left;
   background: var(--bg-subtle);
-  box-shadow: var(--shadow-elevation-soft);
-}
-
-.hero-panel {
-  background: linear-gradient(
-    135deg,
-    var(--color-surface-default),
-    var(--color-surface-emphasis)
-  );
+  box-shadow: var(--effect-card-shadow);
 }
 
 .eyebrow {
@@ -30,7 +22,7 @@
   line-height: var(--typography-caption-uppercase-line-height);
   letter-spacing: var(--typography-caption-uppercase-letter-spacing);
   text-transform: uppercase;
-  color: var(--color-action-primary);
+  color: var(--accent-strong);
 }
 
 .hero-copy,
@@ -72,15 +64,15 @@
 }
 
 .authenticated-panel {
-  border-color: var(--color-state-success);
+  border-color: var(--feedback-success-border);
 }
 
 .unauthenticated-panel {
-  border-color: var(--color-state-warning);
+  border-color: var(--feedback-warning-border);
 }
 
 .error-panel {
-  border-color: var(--color-state-error);
+  border-color: var(--feedback-error-border);
 }
 
 .user-details {
@@ -126,7 +118,7 @@
 }
 
 .sign-in-error {
-  color: var(--color-state-error);
+  color: var(--feedback-error-text);
 }
 
 .workspace-shell {
@@ -285,7 +277,7 @@
   border-radius: var(--radius-lg);
   padding: var(--space-20);
   background: var(--bg-subtle);
-  box-shadow: var(--shadow-elevation-soft);
+  box-shadow: var(--effect-card-shadow);
 }
 
 .settings-overview-card {

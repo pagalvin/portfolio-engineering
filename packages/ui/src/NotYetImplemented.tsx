@@ -42,7 +42,7 @@ export function NotYetImplemented({
 
   return (
     <div
-      className="rounded-lg border border-amber-200 bg-amber-50 p-6"
+      className="rounded-lg border border-feedback-info-border bg-feedback-info-surface p-6"
       role="status"
       aria-label={`${featureName} is not yet implemented`}
     >
@@ -50,10 +50,10 @@ export function NotYetImplemented({
         <h3 className="mb-2 text-lg font-semibold text-text-primary">
           {featureName} <span className="text-sm font-normal text-text-muted">(coming soon)</span>
         </h3>
-        <p className="text-text-secondary">{description}</p>
+        <p className="text-text-muted">{description}</p>
       </div>
 
-      <div className="space-y-3 border-t border-amber-200 pt-4">
+      <div className="space-y-3 border-t border-feedback-info-border pt-4">
         <p className="text-sm font-medium text-text-primary">Interested in this feature?</p>
         <ul className="space-y-2">
           {allLinks.map((link, index) => (

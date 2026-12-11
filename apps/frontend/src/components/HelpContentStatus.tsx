@@ -1,4 +1,5 @@
 import type { HelpResponseMetadata, HelpStatusResponse } from '../helpTypes'
+import { Alert, AlertDescription } from './ui/alert'
 
 interface HelpContentStatusProps {
   metadata?: HelpResponseMetadata
@@ -18,9 +19,9 @@ export function HelpContentStatus({ metadata, status }: HelpContentStatusProps) 
         : 'Help content availability is limited.'
 
   return (
-    <p role="status" className="rounded-md border border-border-subtle bg-subtle p-3 text-sm text-text-muted">
-      {message}
-    </p>
+    <Alert variant="warning" role="status" className="rounded-md p-3 text-sm">
+      <AlertDescription>{message}</AlertDescription>
+    </Alert>
   )
 }
 

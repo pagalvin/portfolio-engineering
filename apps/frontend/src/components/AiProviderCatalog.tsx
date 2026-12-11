@@ -67,10 +67,15 @@ export function AiProviderCatalog({
           <ul className="mt-2 grid gap-3">
             {plannedProviders.map((provider) => (
               <li key={provider.id}>
-                <Card aria-disabled="true" className="opacity-70">
+                <Card aria-disabled="true">
                   <CardHeader>
-                    <CardTitle className="text-base">{provider.name}</CardTitle>
-                    <CardDescription>Planned provider. Connection setup is not available yet.</CardDescription>
+                    <CardTitle className="flex items-center justify-between gap-2 text-base">
+                      {provider.name}
+                      <span className="inline-flex shrink-0 items-center rounded-full border border-feedback-info-border bg-feedback-info-surface px-2 py-1 text-label-small-strong font-semibold text-feedback-info-text">
+                        Planned
+                      </span>
+                    </CardTitle>
+                    <CardDescription className="text-text-muted">Planned provider. Connection setup is not available yet.</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <span className="text-sm text-text-muted">Not available in this build</span>

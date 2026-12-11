@@ -16,6 +16,7 @@ import {
 import { serializeToMarkdown, generateFilename, copyToClipboard, downloadAsMarkdown } from './journalExport'
 import type { JournalEntry } from '@portfolio-engineering/shared-types/journal'
 import { NotYetImplemented } from '@portfolio-engineering/ui'
+import { Alert, AlertDescription, AlertTitle } from './components/ui/alert'
 import { CopyButton } from './components/ui/copy-button'
 import { Button } from './components/ui/button'
 import { Input } from './components/ui/input'
@@ -828,13 +829,14 @@ export function JournalPage() {
             Open date
           </Button>
           {chosenDateError ? (
-            <p
+            <Alert
               id="journal-chosen-date-error"
-              className="basis-full text-sm text-state-error"
+              variant="error"
               role="alert"
+              className="basis-full p-3 text-sm"
             >
-              {chosenDateError}
-            </p>
+              <AlertDescription>{chosenDateError}</AlertDescription>
+            </Alert>
           ) : null}
         </form>
       </header>
@@ -847,29 +849,31 @@ export function JournalPage() {
         ) : null}
 
         {hasInvalidWeekLocation ? (
-          <div className="rounded-lg border-2 border-state-error bg-subtle p-6" role="alert">
-            <h3 className="text-lg font-semibold text-state-error">This Week link is invalid</h3>
-            <p className="mt-2 text-text-muted">
-              Use one Sunday start date in the form YYYY-MM-DD. Open the current Week to continue.
-            </p>
-            <Button
-              type="button"
-              className="mt-4"
-              onClick={() => navigate(`/workspace/journal?mode=week&weekStart=${currentWeekStart}`)}
-            >
-              Open current Week
-            </Button>
-          </div>
+          <Alert variant="error" className="rounded-lg border-2 p-6">
+            <div>
+              <AlertTitle className="text-lg font-semibold">This Week link is invalid</AlertTitle>
+              <AlertDescription className="mt-2">
+                Use one Sunday start date in the form YYYY-MM-DD. Open the current Week to continue.
+              </AlertDescription>
+              <Button
+                type="button"
+                className="mt-4"
+                onClick={() => navigate(`/workspace/journal?mode=week&weekStart=${currentWeekStart}`)}
+              >
+                Open current Week
+              </Button>
+            </div>
+          </Alert>
         ) : !apiClient ? (
           <div className="rounded-lg border border-border-subtle bg-subtle p-6">
             <h3 className="text-lg font-semibold text-text-primary">Not authenticated</h3>
             <p className="text-text-muted mt-2">Please sign in to use the journal.</p>
           </div>
         ) : currentLoadError && !isContentCurrent ? (
-          <div className="rounded-lg border-2 border-state-error bg-subtle p-6" role="alert">
-            <h3 className="text-lg font-semibold text-state-error">Error loading journal</h3>
-            <p className="text-text-muted mt-2">{currentLoadError}</p>
-          </div>
+          <Alert variant="error" className="rounded-lg border-2 p-6">
+            <AlertTitle className="text-lg font-semibold">Error loading journal</AlertTitle>
+            <AlertDescription className="mt-2">{currentLoadError}</AlertDescription>
+          </Alert>
         ) : !isContentCurrent ? (
           <div className="rounded-lg border border-border-subtle bg-subtle p-6">
             <p className="text-text-muted">Loading journal content...</p>
@@ -877,10 +881,10 @@ export function JournalPage() {
         ) : (
           <>
             {currentLoadError ? (
-              <div className="mb-4 rounded-lg border border-state-error bg-subtle p-4" role="alert">
-                <p className="font-medium text-state-error">Unable to refresh journal content.</p>
-                <p className="mt-1 text-sm text-text-muted">{currentLoadError}</p>
-              </div>
+              <Alert variant="error" className="mb-4 rounded-lg p-4">
+                <AlertTitle className="font-medium">Unable to refresh journal content.</AlertTitle>
+                <AlertDescription className="mt-1 text-sm">{currentLoadError}</AlertDescription>
+              </Alert>
             ) : null}
 
             {mode === 'day' && (
@@ -1109,9 +1113,9 @@ function JournalDayView({
         </div>
         
         {error && (
-          <div className="mt-4 p-3 rounded bg-state-error bg-opacity-10 border border-state-error text-state-error">
-            {error}
-          </div>
+          <Alert variant="error" className="mt-4 rounded p-3">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
         
         <div className="mt-4 flex gap-2 flex-wrap">
@@ -1392,16 +1396,13 @@ function ExportFeedback({
   const isError = feedback.variant === 'error'
 
   return (
-    <div
-      className={`${className} p-3 rounded border text-sm ${
-        isError
-          ? 'border-state-error bg-state-error bg-opacity-10 text-state-error'
-          : 'border-state-success bg-state-success bg-opacity-10 text-state-success'
-      }`}
+    <Alert
+      variant={isError ? 'error' : 'success'}
+      className={`${className} rounded p-3 text-sm`}
       role={isError ? 'alert' : 'status'}
       aria-live={isError ? 'assertive' : 'polite'}
     >
-      {feedback.message}
-    </div>
+      <AlertDescription>{feedback.message}</AlertDescription>
+    </Alert>
   )
 }

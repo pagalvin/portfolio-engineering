@@ -8,6 +8,8 @@ import {
 
 const pageSource = fs.readFileSync(new URL('./SecurityMasterPage.tsx', import.meta.url), 'utf8')
 const selectSource = fs.readFileSync(new URL('./components/ui/select.tsx', import.meta.url), 'utf8')
+const inputSource = fs.readFileSync(new URL('./components/ui/input.tsx', import.meta.url), 'utf8')
+const textareaSource = fs.readFileSync(new URL('./components/ui/textarea.tsx', import.meta.url), 'utf8')
 const apiClientSource = fs.readFileSync(new URL('./apiClient.ts', import.meta.url), 'utf8')
 
 test('Exchange dropdown offers blank, fixed choices, and Other as a literal value', () => {
@@ -124,6 +126,10 @@ test('form validation is announced at its field and focuses the first invalid co
   assert.match(pageSource, /setFieldErrors\(errors\)[\s\S]*?focusFirstInvalidField\(errors\)/)
   assert.match(pageSource, /<SecurityFieldError id="security-exchange-error" message=\{error\} \/>/)
   assert.match(pageSource, /error \? <div className="error-panel" role="alert">/)
+  assert.match(pageSource, /className="text-sm text-feedback-error-text"/)
+  for (const [name, source] of Object.entries({ input: inputSource, select: selectSource, textarea: textareaSource })) {
+    assert.match(source, /aria-\[invalid=true\]:border-feedback-error-border/, name)
+  }
 })
 
 test('empty states distinguish an organization with no securities from filtered zero matches', () => {

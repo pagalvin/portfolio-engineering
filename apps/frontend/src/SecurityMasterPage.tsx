@@ -316,7 +316,7 @@ function Detail({ label, value, preserveWhitespace = false }: { label: string; v
 }
 
 function SecurityFieldError({ id, message }: { id: string; message?: string }) {
-  return message ? <span id={id} className="text-sm text-text-danger">{message}</span> : null
+  return message ? <span id={id} className="text-sm text-feedback-error-text">{message}</span> : null
 }
 
 function ExchangeSelect({ value, onChange, error }: { value: string; onChange: (value: string) => void; error?: string }) {

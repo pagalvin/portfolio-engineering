@@ -1,35 +1,13 @@
 :root {
   --color-text-primary: #334155;
-  --color-text-strong: #0f172a;
   --color-text-muted: #475569;
   --color-bg-canvas: #f8fafc;
   --color-border-subtle: #dbe4f0;
-  --color-surface-default: #ffffff;
-  --color-surface-emphasis: #eef2ff;
-  --color-surface-muted: #f8fafc;
-  --color-surface-code: #e2e8f0;
-  --color-action-primary: #4f46e5;
-  --color-action-primary-soft: rgba(79, 70, 229, 0.08);
-  --color-state-success: #22c55e;
-  --color-state-warning: #f59e0b;
-  --color-state-error: #ef4444;
-  --shadow-elevation-soft: rgba(15, 23, 42, 0.08) 0 16px 40px -20px;
-  --gradient-canvas-accent: rgba(79, 70, 229, 0.09);
 
   --text: var(--color-text-primary);
-  --text-h: var(--color-text-strong);
   --text-muted: var(--color-text-muted);
   --bg: var(--color-bg-canvas);
   --border: var(--color-border-subtle);
-  --panel-bg: var(--color-surface-default);
-  --hero-bg: var(--color-surface-emphasis);
-  --detail-bg: var(--color-surface-muted);
-  --code-bg: var(--color-surface-code);
-  --accent: var(--color-action-primary);
-  --success-border: var(--color-state-success);
-  --warning-border: var(--color-state-warning);
-  --error-border: var(--color-state-error);
-  --shadow: var(--shadow-elevation-soft);
 
   --background: var(--bg-page);
   --ring: var(--accent-strong);
@@ -68,6 +46,12 @@
   --typography-body-small-font-size: 13px;
   --typography-body-small-line-height: 1.3846;
   --typography-body-small-letter-spacing: 0px;
+  --typography-body-small-italic-font-family: var(--font-family-sans);
+  --typography-body-small-italic-font-weight: 400;
+  --typography-body-small-italic-font-size: 13px;
+  --typography-body-small-italic-line-height: 1.3846;
+  --typography-body-small-italic-letter-spacing: 0px;
+  --typography-body-small-italic-font-style: italic;
   --typography-body-strong-font-family: var(--font-family-sans);
   --typography-body-strong-font-weight: 600;
   --typography-body-strong-font-size: 14px;

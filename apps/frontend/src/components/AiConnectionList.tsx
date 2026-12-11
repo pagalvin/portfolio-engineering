@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { AiConnection, AiTestResult, ProviderMetadata } from '../aiConnectionApi'
+import { Alert, AlertDescription } from './ui/alert'
 import { Button } from './ui/button'
 import {
   Dialog,
@@ -62,20 +63,22 @@ function ConnectionRow({
           Last tested: {formatTestTime(connection.lastTestedAt)}
         </p>
         {testResult?.status === 'success' ? (
-          <p role="status" className="text-sm text-state-success">
-            Connection succeeded in {testResult.latencyMs} ms.
-            {testResult.responseText ? ` Response: ${testResult.responseText}` : ''}
-          </p>
+          <Alert variant="success" role="status">
+            <AlertDescription>
+              Connection succeeded in {testResult.latencyMs} ms.
+              {testResult.responseText ? ` Response: ${testResult.responseText}` : ''}
+            </AlertDescription>
+          </Alert>
         ) : null}
         {testResult?.status === 'failure' ? (
-          <p role="alert" className="text-sm text-state-error">
-            {getFailureMessage(testResult.failureKind, testResult.message)}
-          </p>
+          <Alert variant="error">
+            <AlertDescription>{getFailureMessage(testResult.failureKind, testResult.message)}</AlertDescription>
+          </Alert>
         ) : null}
         {persistedFailureMessage ? (
-          <p role="alert" className="text-sm text-state-error">
-            {persistedFailureMessage}
-          </p>
+          <Alert variant="error">
+            <AlertDescription>{persistedFailureMessage}</AlertDescription>
+          </Alert>
         ) : null}
       </div>
       <div className="flex flex-wrap gap-2">

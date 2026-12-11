@@ -8,6 +8,7 @@ import {
 import { ProfilePicker } from './ProfilePicker'
 
 export interface ProfileSwitcherProps {
+  currentProfileId?: string
   currentDisplayName: string
   currentEmail?: string
   appMode?: AppMode
@@ -16,6 +17,7 @@ export interface ProfileSwitcherProps {
 }
 
 export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
+  currentProfileId,
   currentDisplayName,
   currentEmail,
   appMode = 'local',
@@ -67,7 +69,7 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
     return (
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center space-x-2 rounded-full border border-border-subtle bg-subtle px-3 py-1.5 text-xs text-text-primary">
-          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-action-primary text-white font-medium">
+          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-identity-avatar-surface text-identity-avatar-text font-medium">
             {currentDisplayName.charAt(0).toUpperCase()}
           </div>
           <span className="font-semibold">{currentDisplayName}</span>
@@ -90,7 +92,7 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
         onClick={() => setIsOpen(true)}
         className="flex items-center space-x-2 border-border-subtle bg-subtle hover:bg-selected text-text-primary shadow-xs"
       >
-        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-action-primary/10 text-action-primary font-bold text-xs">
+        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-identity-avatar-surface text-identity-avatar-text font-bold text-xs">
           {currentDisplayName.charAt(0).toUpperCase()}
         </div>
         <span className="font-medium text-xs">{currentDisplayName}</span>
@@ -112,6 +114,7 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
         <DialogContent className="sm:max-w-xl p-0 border-none bg-transparent shadow-none">
           <ProfilePicker
             initialProfiles={profiles.length > 0 ? profiles : undefined}
+            currentProfileId={currentProfileId}
             onSelectProfile={handleSelectProfile}
           />
         </DialogContent>

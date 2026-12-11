@@ -10,12 +10,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-inverse text-on-inverse hover:bg-inverse-subtle-light disabled:bg-disabled disabled:text-text-disabled disabled:opacity-100',
-        destructive: 'bg-state-error text-white hover:bg-state-error/90',
+        destructive:
+          'bg-destructive text-on-destructive hover:bg-destructive-hover disabled:bg-disabled disabled:text-text-disabled disabled:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-[3px] focus-visible:rounded-[9px]',
         outline:
           'border border-border-muted bg-subtle text-text-primary hover:bg-selected disabled:bg-disabled disabled:text-text-disabled disabled:opacity-100',
         secondary: 'bg-subtle text-text-primary shadow-[inset_0_0_0_1px_var(--border-muted)] hover:bg-selected disabled:bg-disabled disabled:text-text-disabled disabled:opacity-100',
         ghost: 'bg-transparent text-text-primary hover:bg-selected disabled:bg-transparent disabled:text-text-disabled disabled:opacity-100',
-        link: 'text-action-primary underline-offset-4 hover:underline',
+        link: 'text-text-link underline-offset-4 hover:underline',
       },
       size: {
         default: 'h-10 px-4 py-2',

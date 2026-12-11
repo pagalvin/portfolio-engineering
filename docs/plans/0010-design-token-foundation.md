@@ -9,11 +9,11 @@
 
 Executing agents keep this block current. It is the entry point for any agent resuming this plan.
 
-- Current effort: E-07 atomic theme-selection workflow
+- Current effort: E-08 December UXD visual-role migration
 - Completed efforts: E-01, E-02, E-03, E-04, E-05, E-06
 - Blocked tasks: none
-- Next recommended task: E-07 closeout review; not started
-- Last updated: 2026-11-30
+- Next recommended task: T-08.5 final cross-theme verification and governance review
+- Last updated: 2026-12-11
 
 | Effort | Title | Tasks | Done | Status |
 | --- | --- | --- | --- | --- |
@@ -24,15 +24,19 @@ Executing agents keep this block current. It is the entry point for any agent re
 | E-05 | Remaining four themes | 4 | 4 | done |
 | E-06 | Accessibility verification and drift review | 4 | 4 | done |
 | E-07 | Theme selection and persistence | 4 | 3 | pending closeout (T-07.4 cancelled) |
+| E-08 | December UXD visual-role migration | 9 | 8 | in progress |
 
 ## Summary
 
 Introduce a single semantic CSS-custom-property token layer, driven by the Figma Foundations (color, font families, type, spacing/radius, elevation), that every existing stylesheet and Tailwind utility consumes. The five Figma themes become `[data-theme]` blocks that redefine the same semantic tokens; Tailwind remains a consumer of those variables rather than a second source of truth. This is a visual skin swap: no layout, routing, data, or behavior changes. Theme selection UI and persistence are described but deferred.
 
+The completed E-01 through E-07 history remains intact. The approved December UXD handoff adds E-08 for the next bounded visual-role migration. Its permanent reference is [visual-design-decisions-2026-12.md](../uxd/research/visual-design-decisions-2026-12.md), with exact machine-readable values in [visual-design-decisions-2026-12.json](../uxd/flows/visual-design-decisions-2026-12.json). The handoff resolves the previously open mappings; do not reopen them or infer additional roles. Optional `prefers-contrast` and forced-colors work remains out of scope.
+
 ## Inputs
 
 - **Spec readiness at planning time:** No spec exists. **User override recorded 2026-10-12:** the user explicitly requested this plan from a direct brief (Vy Hoang's Figma design system and styling plan). This plan uses number 0010 because 0009 is reserved for another feature. If `business-requirements` later writes a spec for this work, it should take number 0010 so the pairing holds (see R-2).
 - **Figma (source of truth):** file `4ffzXpXtH6B9JEAzZtSzmW` ("Portfolio-operating-system-Wireframes"); Foundations nodes Color `613:8`, Font families `637:2`, Type `614:4528`, Spacing and radius `614:4599`, Elevation `614:4675`. Supplied exports were inventoried in [design-token-foundations.md](../uxd/research/design-token-foundations.md) and [design-tokens.json](../uxd/flows/design-tokens.json).
+- **December UXD handoff:** [permanent decision record](../uxd/research/visual-design-decisions-2026-12.md), from the user-supplied "Visual design decisions (Dec 2026)" handoff; visual reference [Portfolio Engineering Prototypes, node 782:2](https://www.figma.com/design/4ffzXpXtH6B9JEAzZtSzmW/Portfolio-Engineering-Prototypes?node-id=782-2). Exact approved values are in [the December token fixture](../uxd/flows/visual-design-decisions-2026-12.json). The fixture preserves handoff provenance and does not claim independent live Figma extraction.
 - **ADRs reviewed:** 0001–0018. Applicable: [0005](../ADRs/0005-adopt-tailwind-css-and-shadcn-ui-for-frontend-ui.md), [0018](../ADRs/0018-use-figma-semantic-tokens-for-frontend-themes.md). Context only: [0013](../ADRs/0013-deployment-modes-and-passwordless-local-profiles.md) (local mode informs font hosting), [0007](../ADRs/0007-use-cwl-editor-behind-an-owned-markdown-editor.md)/[0012](../ADRs/0012-defer-wysiwyg-engine-selection-behind-an-owned-markdown-editor.md) (editor styling, conditional in T-04.4), [0017](../ADRs/0017-standardize-data-grid-list-behaviors.md) (grid behaviors must not change). Not applicable: 0001–0004, 0006, 0008–0011, 0014–0016 (no data, routing, auth, or content work).
 - **UX artifacts used:** [ui-scaffold-contract.json](../uxd/flows/ui-scaffold-contract.json) — `constraints.theming.currentState = "single-light-theme"`, `themeSwitcher = "planned-preferences-surface-only"`, `implementationRule = "use-semantic-design-tokens"`. No design-handoff accessibility document was found in the repo (R-10).
 - **Schema reference:** not applicable until E-07 (per-profile persistence, if chosen).
@@ -410,6 +414,8 @@ Diffs to `.css` files and `className` strings may change only: color, background
   - `apps/frontend/src/PlaceholderPage.tsx` (audit-only for inherited Dashboard/placeholder styling unless a direct mapped literal is found)
   - `apps/frontend/src/components/ConfigurationErrorPanel.tsx`
   - `apps/frontend/src/components/EmptyProfileAlert.tsx`
+  - `apps/frontend/src/components/emptyProfileAlertUtils.ts`
+  - `apps/frontend/src/components/emptyProfileAlertUtils.ts`
   - `apps/frontend/src/components/ProfilePicker.tsx`
   - `apps/frontend/src/components/ProfileSwitcher.tsx`
   - `apps/frontend/src/InvestorProfilePage.tsx`
@@ -666,10 +672,159 @@ Diffs to `.css` files and `className` strings may change only: color, background
 
 ---
 
+## E-08: December UXD visual-role migration
+
+**Goal:** Add the approved semantic visual roles to the existing five-theme token system, then migrate only the consumers and styling explicitly named in the permanent December handoff. Preserve all earlier Plan 0010 history and the original 29 Foundations color roles.
+
+**Exit gate:** December fixture values and theme parity pass contract tests; UXD contrast requirements pass programmatic verification; every approved consumer is migrated with accessible status/state cues; obsolete tokens are removed only after consumer search confirms they are unused; responsive five-theme visual review and standard frontend checks pass.
+
+**Depends on:** T-06.2, T-07.3; December handoff approval is recorded.
+
+### T-08.1: Add December semantic-token foundation
+
+- **Status:** done
+- **Owner:** frontend coding
+- **Depends on:** T-06.2, T-07.3
+- **Files:**
+  - `docs/uxd/research/visual-design-decisions-2026-12.md` (permanent handoff copy)
+  - `docs/uxd/flows/visual-design-decisions-2026-12.json` (exact values and provenance fixture)
+  - `apps/frontend/src/styles/themes.css` (21 new theme-scoped roles)
+  - `apps/frontend/src/styles/tokens.css` (Body/Small Italic style foundation)
+  - `apps/frontend/src/main.tsx` (self-host IBM Plex Sans Italic)
+  - `apps/frontend/tailwind.config.ts` (semantic role and typography/elevation mappings)
+  - `apps/frontend/src/styles/tokens.test.ts` (exact values, preservation, parity, mappings, and contrast contract)
+- **Intent:** Implement only the approved token/typography/elevation foundation. Preserve the existing 29 Figma color roles and values, all compatibility aliases, and legacy declarations. Do not migrate component consumers in this task.
+- **ADRs:** [0005](../ADRs/0005-adopt-tailwind-css-and-shadcn-ui-for-frontend-ui.md), [0018](../ADRs/0018-use-figma-semantic-tokens-for-frontend-themes.md).
+- **Verify:** `git diff --check`; frontend test, typecheck, lint, and build commands. Token tests compare all 21 exact per-theme values against the in-repo handoff fixture; require original 29-token parity/value assertions to remain; verify contrast thresholds of 4.5:1 and 3:1 from UXD; verify Body/Small Italic and card-shadow token mappings. Report any contrast discrepancy without changing UXD values.
+- **Notes:** User approved the implementation breakdown and instructed Step 1 only. Added the permanent UXD reference and machine-readable fixture; implemented all 21 variables in all five themes, Tailwind mappings, IBM Plex Sans Italic loading and Body/Small Italic variables, and the card shadow token without migrating consumers. Extended token tests to preserve the original inventory, legacy root declarations, and compatibility aliases; contrast verification reports every failing role/pair. User-reported local verification on 2026-12-09: `git diff --check` passes; 58/58 frontend tests pass; typecheck passes; lint has 6 existing warnings and 0 errors; production build passes with the existing chunk-size warning; exact values, five-theme parity, contrast, preservation, and italic font assets all pass. No contrast discrepancies were reported; approved token values are unchanged. No feedback/component migrations have started.
+
+### T-08.2: Migrate feedback and validation presentation
+
+- **Status:** done
+- **Owner:** frontend coding
+- **Depends on:** T-08.1
+- **Files:**
+  - `apps/frontend/src/components/ui/alert.tsx`
+  - `apps/frontend/src/components/ui/input.tsx`, `select.tsx`, `textarea.tsx`
+  - `apps/frontend/src/components/EmptyProfileAlert.tsx`
+  - `apps/frontend/src/components/AiConnectionForm.tsx`, `AiConnectionList.tsx`
+  - `apps/frontend/src/components/JournalAnalysisPanel.tsx`, `HelpContentStatus.tsx`
+  - `apps/frontend/src/HelpRefreshControl.tsx`
+  - `apps/frontend/src/InvestorProfilePage.tsx`, `SecurityMasterPage.tsx`, `App.css`, `JournalPage.tsx`
+  - `packages/ui/src/NotYetImplemented.tsx`
+  - `apps/frontend/src/components/ui/alert.test.tsx`, `components/EmptyProfileAlert.test.tsx`, `feedbackMigration.test.ts`, `InvestorProfilePage.test.tsx`, `HelpRefreshControl.test.ts`, `SecurityMasterPage.test.tsx`, `styles/tokens.test.ts`, `apps/frontend/package.json`
+- **Intent:** Apply approved generic success/error/warning/info roles and accessible alert icons; migrate required/invalid-field treatment, panel borders, and named warning/info consumers. Include `NotYetImplemented.tsx` as info. Preserve all feature behavior and explicit non-color state cues.
+- **ADRs:** [0005](../ADRs/0005-adopt-tailwind-css-and-shadcn-ui-for-frontend-ui.md), [0018](../ADRs/0018-use-figma-semantic-tokens-for-frontend-themes.md).
+- **Verify:** Run `git diff --check`, frontend tests, typecheck, lint, and build. Inspect generated CSS for feedback variants and invalid-field borders. In browser, review success/error/warning/info treatments, field validation and unchanged focus behavior, dismissal/link behavior, and all five themes at 375px and 1280px. Confirm financial `status.positive/negative` remain unchanged.
+- **Notes:** Implemented the shared success/error/warning/info Alert treatments with 20px icons and semantic feedback tokens; preserved role overrides and existing live announcements. Migrated AI connection feedback, Help refresh/status warnings, Journal disclaimer/save-first/export/error feedback, Empty Profile info, Investor Profile feedback and Body/Small Italic objective hints, Security Master validation text, ProfilePicker's required marker, Coming Soon info, and App.css feedback panel borders. Shared Input/Select/Textarea apply the error border for `aria-invalid="true"`; existing Security Master `aria-describedby`, `aria-invalid`, and first-invalid-field focus remain. No legacy token declarations were removed. After the Alert accessibility assertion and `isProfileEmpty` lint issue were corrected, the user confirmed successful local automated verification and browser review on 2026-12-11. The error Alert X remains an intentional non-clickable indicator. No exact final automated counts were supplied.
+
+### T-08.3: Migrate destructive actions and action accents
+
+- **Status:** done
+- **Owner:** frontend coding
+- **Depends on:** T-08.1
+- **Files:**
+  - `apps/frontend/src/components/ui/button.tsx`, `components/ui/alert.tsx`
+  - `apps/frontend/src/components/DeleteProfileDialog.tsx`, `ConfigurationErrorPanel.tsx`, `ProfilePicker.tsx`
+  - `apps/frontend/src/AccountSettingsPage.tsx`, `InvestorProfilePage.tsx`, `components/JournalAnalysisPanel.tsx`, `components/JournalReviewTable.tsx`
+  - `apps/frontend/src/HelpTooltip.tsx`, `HelpRefreshControl.tsx`, `App.css`
+  - `apps/frontend/src/components/ui/alert.test.tsx`, `feedbackMigration.test.ts`, `InvestorProfilePage.test.tsx`, `components/HelpTooltip.test.tsx`, `styles/tokens.test.ts`
+- **Intent:** Apply the approved destructive Button states and Alert feedback classifications; migrate the Danger Zone, ghost delete, eyebrow, Journal analysis/table, link, and Investor Profile Preview/Edit roles. Preserve confirmation behavior, links, focus/keyboard behavior, routing, and layout. Profile identity, avatar, and loading overlay are explicitly excluded from this task.
+- **ADRs:** [0005](../ADRs/0005-adopt-tailwind-css-and-shadcn-ui-for-frontend-ui.md), [0018](../ADRs/0018-use-figma-semantic-tokens-for-frontend-themes.md).
+- **Verify:** Run `git diff --check`, `corepack pnpm --filter @portfolio-engineering/frontend test`, `corepack pnpm --filter @portfolio-engineering/frontend typecheck`, `corepack pnpm --filter @portfolio-engineering/frontend lint`, and `corepack pnpm --filter @portfolio-engineering/frontend build`. Verify Button destructive fill/hover/disabled/focus states, feedback classifications, semantic links, and consumer source tests. Browser-review all five themes at 375px and 1280px, including keyboard focus and the existing profile deletion confirmation flow.
+- **Notes:** Implemented the approved destructive Button states and Alert feedback classifications; migrated Danger Zone, ghost delete, eyebrow, Journal analysis/table, link, and Investor Profile Preview/Edit roles. Objective hints use the approved muted Body/Small Italic treatment and have a focused regression assertion. The broad Alert assertion was narrowed to allow legitimate destructive Buttons while prohibiting obsolete Alert variants and styling. User-reported local automated verification and browser review completed successfully on 2026-12-11; no exact final automated counts or measurements were supplied. Source/API identifier equivalence, avatar treatment, profile-card hover, and signing-in overlay remain deferred to T-08.7. Legacy token declarations remain.
+
+### T-08.4: Migrate code surfaces and remove gradients
+
+- **Status:** done
+- **Owner:** frontend coding
+- **Depends on:** T-08.1
+- **Files:**
+  - `apps/frontend/src/index.css`, `App.css`
+  - `apps/frontend/src/components/ConfigurationErrorPanel.tsx`, `MarkdownViewer.tsx`
+  - `apps/frontend/tailwind.config.ts`
+  - `apps/frontend/src/styles/tokens.test.ts`, `apps/frontend/src/InvestorProfilePage.tsx`, `apps/frontend/src/components/ui/input.tsx`, `textarea.tsx`, `InvestorProfilePage.test.tsx`, and focused presentation assertions
+- **Intent:** Use the approved code roles for inline, Markdown, and startup configuration examples; remove the global radial and hero gradients and use flat page/subtle backgrounds. Preserve legacy token declarations and all layout/typography/functionality. Do not migrate card elevation, avatars, loading overlays, or planned-provider cards.
+- **ADRs:** [0005](../ADRs/0005-adopt-tailwind-css-and-shadcn-ui-for-frontend-ui.md), [0018](../ADRs/0018-use-figma-semantic-tokens-for-frontend-themes.md).
+- **Verify:** `git diff --check`, frontend tests, typecheck, lint, and build. Regression assertions cover global/hero gradient removal, flat page and hero backgrounds, global inline-code roles, Tailwind Typography inline/preformatted code mappings, ConfigurationErrorPanel startup example, and Investor Profile's shared-control contracts. Preserve all layout geometry and contrast/token contracts; inspect all five themes at 375px and 1280px, including Investor Profile controls, focus/invalid states, and textarea sizing. Search for newly unused legacy code/gradient declarations and record them for T-08.6 without removing them now.
+- **Notes:** Begun 2026-12-11 after the user confirmed T-08.2/T-08.3 verification and browser review passed. Replaced root/body backgrounds with `--bg-page`, removed the global radial and hero gradients, and applied code roles to global inline code, Markdown Typography variables, and the ConfigurationErrorPanel startup example. The root `code`/`pre code` rules preserve inline formatting while preventing inline-chip padding/surfaces from being applied inside preformatted blocks. Existing Tailwind `bg-code`/`text-code` mappings and approved token values are unchanged. The selector-helper regression was corrected by normalizing selector lists and ignoring leading at-rule lines; production CSS and approved values were unchanged. During browser QA, the user found that Investor Profile's raw Preferred Name input, Experience Level select, and two Markdown textareas bypassed semantic shared form controls; those four controls were migrated to shared Input/Select/Textarea, with explicit `text-text-primary` added to shared Input and Textarea. IDs, labels, values, handlers, placeholders, textarea `rows={4}`, `w-full max-w-md` field widths, native checkbox/radio controls, and semantic focus/invalid treatments were retained. On 2026-12-11 the user reported local automated and browser verification of T-08.4, including the Investor Profile remediation, successful. No exact test counts or geometry measurements were supplied. T-08.4 is complete. Legacy declarations remain for the T-08.6 audit: `--gradient-canvas-accent`, `--color-surface-code`, `--color-text-strong`, and `--color-surface-emphasis`. The previous ProfilePicker loading-surface consumer was removed in T-08.7; remaining declaration consumers are to be verified during T-08.6. No card elevation, provider-card, avatar, or loading-overlay migrations were made in T-08.4.
+
+### T-08.5: Complete cross-theme migration verification
+
+- **Status:** pending
+- **Owner:** frontend coding
+- **Depends on:** T-08.2, T-08.3, T-08.4, T-08.7, T-08.8, T-08.9
+- **Files:**
+  - `apps/frontend/src/styles/tokens.test.ts`
+  - `docs/uxd/research/0010-styling-baseline.md`
+  - Any remaining consumer files identified by the final cross-theme audit
+- **Intent:** Complete end-to-end migration verification after all consumer work. Record exact contrast/test results, visual review, geometry checks, and any approved retained exceptions. Do not remove token definitions in this task.
+- **ADRs:** [0005](../ADRs/0005-adopt-tailwind-css-and-shadcn-ui-for-frontend-ui.md), [0018](../ADRs/0018-use-figma-semantic-tokens-for-frontend-themes.md).
+- **Verify:** Repository-wide consumer and layout-diff review; full token contract and standard frontend checks pass; visual/accessibility review covers all five themes at 375px and 1280px. Do not include optional `prefers-contrast` or forced-colors work.
+- **Notes:** Final cross-theme migration/governance verification remains pending and was not started in this session. Per the user's explicit sequencing, the already implemented and verified consumer migrations may proceed through T-08.6 cleanup first; T-08.5 remains a separate later closeout.
+
+### T-08.7: Migrate profile identity and loading presentation
+
+- **Status:** done
+- **Owner:** frontend coding
+- **Depends on:** T-08.1
+- **Files:**
+  - `apps/frontend/src/components/ProfilePicker.tsx`, `ProfileSwitcher.tsx`
+  - `apps/frontend/src/App.tsx`, `apps/frontend/package.json`
+  - `apps/frontend/src/profileIdentityMigration.test.ts`
+- **Intent:** Apply avatar tokens, current-profile marker, selection hover, and signing-in overlay per the December UXD handoff. Preserve profile-selection behavior, routes, and existing layout.
+- **ADRs:** [0005](../ADRs/0005-adopt-tailwind-css-and-shadcn-ui-for-frontend-ui.md), [0018](../ADRs/0018-use-figma-semantic-tokens-for-frontend-themes.md).
+- **Verify:** Run `git diff --check`, frontend tests, typecheck, lint, and build. Verify the Current marker uses only the authenticated profile ID, avatar and overlay roles are generated from existing tokens, selection and profile switching still work, and loading sets `aria-busy`. Browser-review all five themes at 375px and 1280px, including local Current marker, both avatar appearances, profile hover without elevation, and the signing-in overlay.
+- **Notes:** Split out of the broader T-08.3 scope at user direction on 2026-12-10. The existing API test asserts that `/auth/profiles/select` returns `session.user.id` equal to the selected profile `id` and that restored `/auth/session` keeps that same ID. The frontend receives `session.user.id` as `userId`, which is passed as `currentProfileId`; matching uses IDs only, never display name/email. Migrated avatar fills/text, profile-card hover border/name, the Current check-and-label marker, and selection loading overlay. Added focused source-contract tests and registered them with the frontend test script. The static `shadow-lg` on ProfilePicker's parent Card is being migrated in T-08.8; the ProfileSwitcher trigger's `shadow-xs` remains separately audited because it is a button trigger, not a static card, and no mapping is inferred. No token values or API/auth behavior changed. The user reports local automated verification and profile-card browser review succeeded; no exact test counts or measurements were supplied. T-08.7 is complete.
+
+### T-08.8: Migrate static card elevation consumers
+
+- **Status:** done
+- **Owner:** frontend coding
+- **Depends on:** T-08.1
+- **Files:**
+  - `apps/frontend/src/components/ui/card.tsx`
+  - `apps/frontend/src/App.css`
+  - `apps/frontend/src/components/ProfilePicker.tsx`, `ConfigurationErrorPanel.tsx`
+  - `apps/frontend/src/staticCardAndProviderMigration.test.ts`, `apps/frontend/package.json`
+- **Intent:** Apply the approved `effect/card-shadow` (`0 16px 40px -20px`) to the shared Card, `.status-panel`, `.hero-panel`, `.settings-section-card`, ProfilePicker, and ConfigurationErrorPanel. Remove their `shadow-lg`, `shadow-md`, and `shadow-sm` overrides. Preserve semantic borders, layout, and existing menu/popover/dialog elevation tokens. Do not change ProfileSwitcher trigger elevation or add profile-card hover elevation.
+- **ADRs:** [0005](../ADRs/0005-adopt-tailwind-css-and-shadcn-ui-for-frontend-ui.md), [0018](../ADRs/0018-use-figma-semantic-tokens-for-frontend-themes.md).
+- **Verify:** Run standard frontend checks; assert card consumers use the canonical card-shadow token, Dark / Orchid and High Contrast values remain fully transparent, and semantic borders remain. Browser-review representative static cards in all five themes at 375px and 1280px; confirm no hover elevation or layout changes.
+- **Notes:** Added as a distinct migration task to preserve existing task IDs. The user reports local automated verification and browser review succeeded; no exact counts or measurements were supplied. T-08.8 is complete.
+
+### T-08.9: Migrate planned-provider card presentation
+
+- **Status:** done
+- **Owner:** frontend coding
+- **Depends on:** T-08.1
+- **Files:**
+  - `apps/frontend/src/components/AiProviderCatalog.tsx`
+  - `apps/frontend/src/staticCardAndProviderMigration.test.ts`, `apps/frontend/package.json`
+- **Intent:** Remove planned-provider opacity reduction, use muted description text, and show the approved info-token “Planned” badge. Preserve `aria-disabled="true"` and unavailable-provider behavior; do not change provider data or connection behavior.
+- **ADRs:** [0005](../ADRs/0005-adopt-tailwind-css-and-shadcn-ui-for-frontend-ui.md), [0018](../ADRs/0018-use-figma-semantic-tokens-for-frontend-themes.md).
+- **Verify:** Run standard frontend checks; source assertions confirm full opacity, muted descriptions, info-colored badge, and preserved disabled/unavailable semantics. Browser-review planned and available providers in all five themes at 375px and 1280px.
+- **Notes:** Added as a distinct migration task to preserve existing task IDs. The user reports local automated verification and browser review succeeded; no exact counts or measurements were supplied. T-08.9 is complete.
+
+### T-08.6: Remove superseded legacy token definitions
+
+- **Status:** done
+- **Owner:** frontend coding
+- **Depends on:** T-08.2, T-08.3, T-08.4, T-08.7, T-08.8, T-08.9
+- **Files:**
+  - `apps/frontend/src/styles/tokens.css`, `tailwind.config.ts`, `styles/tokens.test.ts`
+  - Any consumer files identified by the production source scan
+  - `docs/uxd/research/0010-styling-baseline.md`
+- **Intent:** Remove only legacy colors/surfaces/gradient/shadow declarations explicitly superseded by this handoff after the consumer migrations are verified. Preserve the four compatibility aliases and financial status roles, all approved original and December theme roles, and the menu/popover/dialog elevations. Keep the ProfileSwitcher `shadow-xs` unchanged.
+- **ADRs:** [0005](../ADRs/0005-adopt-tailwind-css-and-shadcn-ui-for-frontend-ui.md), [0018](../ADRs/0018-use-figma-semantic-tokens-for-frontend-themes.md).
+- **Verify:** The production-source scan across `apps/` and `packages/` is clean for retired variable references and legacy utility classes; retired Tailwind mappings and declarations are absent; preserved aliases, financial status roles, approved theme parity/value/contrast assertions, and focus-ring contracts pass. Run `git diff --check`, frontend tests, typecheck, lint, and build. Browser review is reserved for T-08.5. Do not include optional `prefers-contrast` or forced-colors work.
+- **Notes:** The user reports T-08.8 and T-08.9 local automated verification and browser review succeeded. The user explicitly directed T-08.6 to begin before T-08.5. Removed the legacy color/surface/state/action, canvas-gradient, and soft-shadow declarations, their obsolete alias declarations, and related Tailwind mappings; retained four compatibility aliases, all original and December theme roles, status-positive/negative roles, and menu/popover/dialog elevations. The initial local scan found `bg-state-error` and `text-state-error` on ConfigurationErrorPanel's decorative error icon; migrated it to `bg-feedback-error-surface` and `text-feedback-error-text` with a focused assertion. The user reports corrected T-08.6 automated verification and the retired-token production-source scan succeeded; no exact final counts or measurements were supplied. T-08.6 is complete. The ProfileSwitcher trigger `shadow-xs` remains unchanged as an out-of-scope treatment.
+
 ## Risks and open items
 
 | ID | Item | Impact | Owning agent | Blocks |
 | --- | --- | --- | --- | --- |
+| R-36 | T-08.2/T-08.3 had test corrections pending verification. | Resolved 2026-12-11: user reports successful local automated verification and browser review after correction. | frontend coding / user | resolved |
+| R-35 | T-08.1 verification is complete. The Current profile marker required source-contract confirmation. | Resolved in T-08.7: the existing API test confirms the selected and restored session `user.id` matches the selected household profile `id`; the marker compares identifiers only. | frontend coding / user | resolved |
 | R-30 | Pathfinder runtime is implemented but this environment has no command/browser execution tools. Native color-scheme remains undecided. | Run token/frontend tests, typecheck, lint, build and baseline browser checks including native controls/scrollbars before closing T-05.2; do not infer a native mode from the palette. | frontend coding / user | T-05.2 |
 | R-29 | User-supplied Button 455:49 and settings 539:1232 / 539:1300 definitions resolve shared Button states and the overview surface. Generic hero treatment still lacks a matching reference. | Button and overview corrections applied; retain generic hero gradient pending its reference. Fresh automated/generated-CSS/browser verification remains required before closing T-05.1. | uxd / frontend coding | T-05.1 |
 | R-31 | T-06.1 source audit found the Settings root route links used `role="tablist"`/`role="tab"` without required tab interactions. T-06.3 replaced them with routed links, and user-confirmed checks pass. | Resolved: Settings navigation semantics and keyboard behavior pass in all five themes at both target widths. | frontend coding / user | resolved 2026-11-23 |
@@ -754,3 +909,11 @@ Diffs to `.css` files and `className` strings may change only: color, background
 | 2026-11-30 | Theme-preference UX review | Approved the flow against the user-provided product direction and recorded its approved, not-implemented scaffold status. T-07.1 remains complete; T-07.2 remains the next task. No application code changed. |
 | 2026-11-30 | Atomic theme-selection authorization | User authorized picker, persistence, startup restoration, and system tracking together, resolving R-33. The implementation and verification remain blocked by missing command/browser execution in this session (R-34); no application code changed. |
 | 2026-11-30 | Atomic theme-selection implementation | Implemented the picker, browser-local preference controller, startup restoration, system tracking, tests, and an Appearance Help topic. Preserved Help refresh. Automated and browser verification remain outstanding under R-34; neither task is marked done. |
+| 2026-12-09 | December UXD visual-role approval and T-08.1 | Preserved the supplied handoff in-repo with a separate exact-value fixture; appended E-08 without rewriting completed history. Added 21 role declarations per theme, Tailwind exposure, Body/Small Italic foundation and the card shadow token; extended token and contrast contracts. No consumer migration or legacy cleanup started. T-08.1 awaits local verification; later E-08 tasks remain pending. |
+| 2026-12-09 | T-08.1 verification | Recorded user-reported passing `git diff --check`, 58/58 frontend tests, typecheck, lint (6 existing warnings, 0 errors), production build (existing chunk-size warning), exact values and theme parity, contrast, preservation assertions, and successful italic font asset inclusion. No contrast discrepancies were reported and no token values changed. Marked T-08.1 done; T-08.2 is next and remains pending/unstarted. |
+| 2026-12-09 | T-08.2 feedback and validation migration | Added semantic Alert variants/icons, feedback consumer styling, aria-invalid field borders, and focused tests. Kept destructive-action styles and legacy definitions out of scope. Added HelpContentStatus and the approved Investor Profile objective-hint typography. Commands/browser checks remain pending; T-08.2 is blocked pending local verification. Assigned final migration review to T-08.5 and legacy definition cleanup to the new T-08.6; neither was started. |
+| 2026-12-09 | T-08.2 verification corrections | Recorded user-reported 66/67 tests and 7 lint warnings. Updated the Alert accessibility assertion to match the valid quoted aria prop; moved `isProfileEmpty` into a dedicated helper module to avoid a component export lint warning. Production code accessibility behavior and helper behavior are unchanged. Awaiting user rerun; T-08.2 remains blocked and T-08.3 has not started. |
+| 2026-12-10 | T-08.2 browser verification and T-08.3 implementation | Recorded user-reported successful five-theme feedback/validation/responsive review and confirmed the error X is an indicator, not a dismiss control. Corrected automated results remain outstanding, so T-08.2 remains blocked. Implemented the scoped T-08.3 destructive/action-accent migration and tests; profile identity/avatar/loading work is deferred to T-08.7. Awaiting local verification; no later task has started. |
+| 2026-12-11 | T-08.2/T-08.3 verification and T-08.4 scope | Recorded user-reported successful corrected local verification and browser review for T-08.2/T-08.3, without adding unsupplied counts; marked both done. Began T-08.4 only, narrowed its scope to approved code-surface and gradient migrations, and documented T-08.6 cleanup candidates. No T-08.7 or later implementation started. |
+| 2026-12-11 | T-08.8/T-08.9 verification and T-08.6 cleanup | Recorded user-reported successful local automated verification and browser review for T-08.8/T-08.9 without inventing counts; marked both done. Began T-08.6 before T-08.5 as explicitly directed and kept final cross-theme verification pending. Removed retired legacy declarations, obsolete alias declarations, and Tailwind mappings; retained four compatibility aliases, original and December theme roles, financial status roles, and floating-surface elevations. Added a production-source consumer scan and absence assertions. Automated execution remains pending, so T-08.6 is not complete. |
+| 2026-12-11 | T-08.6 verification closeout | Recorded user-reported successful corrected local automated verification and retired-token production-source scan; no exact test counts or measurements supplied. Marked T-08.6 done. T-08.5 is the only remaining open E-08 task; no final verification or governance closeout was started. |

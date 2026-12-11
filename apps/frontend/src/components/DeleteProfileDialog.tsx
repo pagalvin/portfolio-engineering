@@ -131,7 +131,7 @@ export const DeleteProfileDialog: React.FC<DeleteProfileDialogProps> = ({
           </DialogHeader>
 
           <div className="space-y-4 py-4">
-            <Alert variant="destructive">
+            <Alert variant="warning">
               <AlertDescription>
                 <strong>Warning:</strong> This action cannot be undone. All journal
                 entries and investor profile settings for{' '}
@@ -185,7 +185,7 @@ export const DeleteProfileDialog: React.FC<DeleteProfileDialogProps> = ({
             </div>
 
             {error && (
-              <Alert variant="destructive" aria-live="polite">
+              <Alert variant="error" aria-live="polite">
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
